@@ -7,14 +7,13 @@
     \item \strong{Species tree}
       \itemize{
         \item Show a species tree aligned to the taxa of the profile plot
-        \item The tree is the one used for sorting the taxa (input tree or
-          the pre-calculated taxonomy tree), rooted at the reference taxon
-          and drawn as a cladogram
-        \item Hover over a branch to show the name and rank of the lowest
-          common taxon of that node
-        \item Click on a internal node to select the taxa and show them in the
-          customized profile
-        \item New functions \code{addSpeciesTreePlot()}, 
+          and subplot (NCBI taxonomy tree by default, or the input tree)
+        \item Taxa are sorted by the NCBI taxonomy if no input tree or
+          sorted taxon list is given
+        \item Hover over an internal node to show its taxon name and rank
+        \item Click on an internal node to highlight its clade and show
+          these taxa in the customized profile
+        \item New functions \code{addSpeciesTreePlot()},
           \code{getTaxonomyTree()}, \code{sortTaxaByTaxonomy()}
       }
     \item \strong{New taxa handling}

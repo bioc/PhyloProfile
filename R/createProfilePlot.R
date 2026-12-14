@@ -1349,9 +1349,12 @@ addSpeciesTreePlot <- function(
     if (length(setdiff(tree$tip.label, cols)) > 0)
         tree <- ape::keep.tip(tree, cols)
     tree <- collapseSingleNodes(tree)
-    # root using the first taxon (reference), the same way as sortInputTaxa
-    # (not for the taxonomy tree, which is rooted at the common ancestor)
-    if (!isTaxonomy)
+    # an unrooted tree is rooted using the first taxon (reference), the same
+    # way as sortInputTaxa. A rooted tree (e.g. an uploaded tree or the
+    # taxonomy tree) is drawn with its own root, so its clades stay intact.
+    # The column order from sortInputTaxa is compatible with it (each clade
+    # of the rooted tree is in adjacent columns)
+    if (!isTaxonomy && !ape::is.rooted(tree))
         tree <- ape::root(tree, outgroup = cols[1], resolve.root = TRUE)
     tree <- ape::reorder.phylo(tree, "postorder")
     nodeLabel <- c(

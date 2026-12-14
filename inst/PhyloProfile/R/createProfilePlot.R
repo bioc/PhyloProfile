@@ -521,6 +521,10 @@ createProfilePlot <- function(
                 hit$fullName[1], " (", hit$rank[1], ") - ", length(tips),
                 " taxa"
             ))
+            # user tree: use the clade name given in the tree (not support
+            # values)
+            if (nzchar(nodeId) && is.na(suppressWarnings(as.numeric(nodeId))))
+                return(paste0(nodeId, " - ", length(tips), " taxa"))
         }
         abbr <- layout$repAbbr[tips]
         abbr <- abbr[!is.na(abbr)]

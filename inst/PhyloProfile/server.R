@@ -1065,7 +1065,26 @@ shinyServer(function(input, output, session) {
             HTML("<p><em><span style=\"color: #ff0000;\"><strong>
             ERROR: Tree contains singleton!</strong></span></em></p>")
         } else if (checkNewick == 0) {
-            return()
+            # warn if taxa of the main input are missing in the tree
+            treeFile <- if (input$demoData == "preCalcDt") i_treeInput
+                else input$inputTree$datapath
+            treeTips <- tryCatch(
+                ape::read.tree(file = treeFile)$tip.label,
+                error = function(e) NULL
+            )
+            inputTaxa <- inputTaxonID()
+            if (is.null(treeTips) || length(inputTaxa) == 0) return()
+            nMissing <- sum(!(inputTaxa %in% treeTips))
+            if (nMissing == 0) return()
+            tags$small(
+                paste0(
+                    "Warning: ", nMissing, " of ", length(inputTaxa),
+                    if (nMissing == 1) " taxon" else " taxa",
+                    " from the input ", if (nMissing == 1) "is" else "are",
+                    " missing in the tree file and will not be shown."
+                ),
+                style = "color: #e67e00;"
+            )
         } else {
             shinyjs::disable("do")
             strong(
@@ -1386,10 +1405,19 @@ shinyServer(function(input, output, session) {
         subset_inputTaxa <- inputTaxonName() %>% filter(
             ncbiID %in% tree_taxa
         )
+        treeChoices <- levels(as.factor(subset_inputTaxa$fullName))
+        # keep the current (e.g. predicted) taxon of interest if it is in the
+        # tree, otherwise use the predicted one, otherwise the first taxon
+        selected <- isolate(input$inSelect)
+        if (!isTruthy(selected) || !(selected %in% treeChoices)) {
+            predRef <- tryCatch(refSpec(), error = function(e) NULL)
+            selected <- if (!is.null(predRef) && nrow(predRef) > 0 &&
+                            predRef$fullName[1] %in% treeChoices)
+                predRef$fullName[1] else treeChoices[1]
+        }
         updateSelectizeInput(
             session, "inSelect", "", server = TRUE,
-            choices = as.list(levels(as.factor(subset_inputTaxa$fullName))),
-            selected = levels(as.factor(subset_inputTaxa$fullName))[1]
+            choices = as.list(treeChoices), selected = selected
         )
     })
 
